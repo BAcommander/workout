@@ -1,5 +1,5 @@
 {
- "backedUp": "2026-11-29T19:54:38.246Z",
+ "backedUp": "2026-11-29T19:56:35.141Z",
  "v": 2,
  "workouts": [
   {
@@ -15893,6 +15893,128 @@
       {
        "reps": 12,
        "weight": 86
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w-2026-11-26",
+   "date": "2026-11-26",
+   "label": "Thu 26 Nov",
+   "exercises": [
+    {
+     "name": "Bicep Curl",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 47
+      },
+      {
+       "reps": 10,
+       "weight": 50
+      },
+      {
+       "reps": 9,
+       "weight": 52
+      },
+      {
+       "reps": 4,
+       "weight": 43
+      }
+     ]
+    },
+    {
+     "name": "Low row",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 114
+      },
+      {
+       "reps": 10,
+       "weight": 119
+      },
+      {
+       "reps": 10,
+       "weight": 121.5
+      }
+     ]
+    },
+    {
+     "name": "Pulldown",
+     "sets": [
+      {
+       "reps": 8,
+       "weight": 95
+      },
+      {
+       "reps": 8,
+       "weight": 85
+      },
+      {
+       "reps": 12,
+       "weight": 65
+      }
+     ]
+    },
+    {
+     "name": "Bent-over Row",
+     "sets": [
+      {
+       "reps": 8,
+       "weight": 56.5
+      },
+      {
+       "reps": 8,
+       "weight": 56.5
+      },
+      {
+       "reps": 8,
+       "weight": 64
+      }
+     ]
+    },
+    {
+     "name": "Bench Press",
+     "sets": [
+      {
+       "reps": 5,
+       "weight": 55
+      },
+      {
+       "reps": 8,
+       "weight": 65
+      }
+     ]
+    },
+    {
+     "name": "Chest Press",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 51
+      },
+      {
+       "reps": 10,
+       "weight": 51
+      },
+      {
+       "reps": 10,
+       "weight": 51
+      }
+     ]
+    },
+    {
+     "name": "Leg Press",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 142
+      },
+      {
+       "reps": 10,
+       "weight": 142
       }
      ]
     }
