@@ -197,6 +197,8 @@ const DEFAULT_GOALS = { pbs: 4, hit: 6, vol: 15000 };
 // Schema is backwards-compatible:
 //   v1 (legacy): [ ...workouts ]
 //   v2:         { v:2, workouts:[...], goals:{pbs,hit,vol} }
+//   v3 (bin):   v2 with each workout packed (see packWorkout), ~3x smaller
+//               so the bin stays under JSONBin's 100 KB cap
 // Charts, "latest session" stats and delete-by-id all assume chronological
 // order and unique ids — enforce both on anything read from bin/localStorage.
 function normWorkouts(ws) {
@@ -204,10 +206,30 @@ function normWorkouts(ws) {
   ws.forEach(function(w,i){ if(!w.id) w.id='w-'+w.date+'-'+i; });
   return ws;
 }
+// Packed workout: { date, exercises:[[name, reps,weight, reps,weight, …], …], label, duration }
+// label is only kept when it differs from autoLabel(date); duration only when set.
+// date/exercises keep their v2 names on purpose: an older cached copy of this
+// page still sees a non-empty bin, so it never "recovers" over it with
+// localStorage or seed data.
+function packWorkout(w){
+  var c={date:w.date,exercises:w.exercises.map(function(e){ var a=[e.name]; e.sets.forEach(function(s){ a.push(s.reps,s.weight); }); return a; })};
+  if(w.label && w.label!==autoLabel(w.date)) c.label=w.label;
+  if(w.duration) c.duration=w.duration;
+  return c;
+}
+function unpackWorkout(c){
+  if(!c || typeof c!=='object' || !Array.isArray(c.exercises) || !Array.isArray(c.exercises[0])) return c;   // full (v1/v2)
+  var w={date:c.date,label:c.label||autoLabel(c.date),exercises:c.exercises.filter(Array.isArray).map(function(e){
+    var sets=[]; for(var i=1;i+1<e.length;i+=2) sets.push({reps:e[i],weight:e[i+1]});
+    return {name:e[0],sets:sets};
+  })};
+  if(c.duration) w.duration=c.duration;
+  return w;
+}
 function cleanBin(raw) {
-  // v2 object form
+  // v2/v3 object form
   if (raw && typeof raw === 'object' && !Array.isArray(raw) && Array.isArray(raw.workouts)) {
-    var ws = normWorkouts(raw.workouts.filter(function(x){return x&&typeof x==='object'&&x.date&&Array.isArray(x.exercises);}));
+    var ws = normWorkouts(raw.workouts.map(unpackWorkout).filter(function(x){return x&&typeof x==='object'&&x.date&&Array.isArray(x.exercises);}));
     var g  = (raw.goals && typeof raw.goals==='object') ? raw.goals : {};
     return {
       workouts: ws,
@@ -443,10 +465,23 @@ function saveBin(p,data){
       .then(function(j){ var e=j&&j.record&&j.record.ghTokenEnc; if(validEnc(e)) binEnc[p]=e; })
       .catch(function(){});
   return pre.then(function(){
-    var body=Object.assign({},data);
-    if(validEnc(binEnc[p])) body.ghTokenEnc=binEnc[p]; else delete body.ghTokenEnc;
-    return fetch(binUrl(p),{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},bHdrs),body:JSON.stringify(body)});
-  }).then(function(r){ if(!r.ok) throw new Error(); });
+    var body={v:3,workouts:(data.workouts||[]).map(packWorkout),goals:data.goals};
+    if(validEnc(binEnc[p])) body.ghTokenEnc=binEnc[p];
+    var json=JSON.stringify(body);
+    if(new Blob([json]).size>BIN_MAX) throw new Error('full');
+    return fetch(binUrl(p),{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},bHdrs),body:json});
+  }).then(function(r){ if(!r.ok) throw new Error(r.status===413?'full':'http '+r.status); });
+}
+var BIN_MAX=100000;                                              // JSONBin free plan rejects bins over ~100 KB
+// Set when a save fails, cleared when one lands. While set, this device's
+// copy (wt-<person>) holds work the bin doesn't have yet and is merged back
+// in on the next load instead of being discarded.
+function unsynced(p){ try{ return localStorage.getItem('wt-unsynced-'+p)==='1'; }catch(e){ return false; } }
+function setUnsynced(p,on){ try{ if(on) localStorage.setItem('wt-unsynced-'+p,'1'); else localStorage.removeItem('wt-unsynced-'+p); }catch(e){} }
+function saveErrorMsg(e){
+  return e && e.message==='full'
+    ? 'Cloud storage is full, so this wasn’t uploaded. It’s kept on this device.'
+    : 'Couldn’t reach the cloud, so this wasn’t uploaded. It’s kept on this device and will upload when you tap retry.';
 }
 
 // -- Token lock (passphrase) ----------------------------------
@@ -580,10 +615,10 @@ function PinModal(props) {
 
 // ── SyncBadge ─────────────────────────────────────────────
 function SyncBadge(props) {
-  var cfg={loading:[C.muted,'Loading…'],saving:[C.muted,'Saving…'],saved:[C.green,'✓ Synced'],error:['#f87171','⚠ Offline — tap to retry']};
+  var cfg={loading:[C.muted,'Loading…'],saving:[C.muted,'Saving…'],saved:[C.green,'✓ Synced'],error:['#f87171','⚠ Offline — tap to retry'],full:['#f87171','⚠ Cloud full — not saved']};
   var pair=cfg[props.status]; if(!pair) return null;
   var col=pair[0],label=pair[1],spin=props.status==='loading'||props.status==='saving';
-  var canRetry=props.status==='error'&&props.onRetry;
+  var canRetry=(props.status==='error'||props.status==='full')&&props.onRetry;
   return ce('span',{
     onClick:canRetry?props.onRetry:undefined,
     style:{fontSize:11,color:col,display:'flex',alignItems:'center',gap:5,cursor:canRetry?'pointer':'default',userSelect:'none'}},
@@ -876,7 +911,7 @@ function AddModal(props) {
         style:Object.assign({},iSt,{height:150,resize:'vertical',fontFamily:'monospace',fontSize:12,marginBottom:20})}),
       p.addError?ce('div',{style:{color:'#f87171',fontSize:13,marginBottom:12,padding:'10px 12px',background:'rgba(248,113,113,.1)',borderRadius:8,border:'1px solid rgba(248,113,113,.3)'}},p.addError):null,
       p.addOk   ?ce('div',{style:{color:C.green,fontSize:13,marginBottom:12,fontWeight:600,padding:'10px 12px',background:'rgba(52,211,153,.1)',borderRadius:8,border:'1px solid rgba(52,211,153,.3)'}},'✓ Saved to cloud!'):null,
-      ce('button',{className:'pill-btn',onClick:p.handleAdd,style:{width:'100%',background:'linear-gradient(135deg,'+C.red+','+C.orange+')',color:'#fff',border:'none',borderRadius:12,padding:14,fontSize:15,fontWeight:700,cursor:'pointer',boxShadow:'0 8px 24px -10px '+C.orange,letterSpacing:.3}},'Parse & Save Workout')));
+      ce('button',{className:'pill-btn',onClick:p.addSaving?undefined:p.handleAdd,disabled:p.addSaving,style:{width:'100%',background:'linear-gradient(135deg,'+C.red+','+C.orange+')',color:'#fff',border:'none',borderRadius:12,padding:14,fontSize:15,fontWeight:700,cursor:p.addSaving?'default':'pointer',opacity:p.addSaving?.6:1,boxShadow:'0 8px 24px -10px '+C.orange,letterSpacing:.3}},p.addSaving?'Saving…':'Parse & Save Workout')));
 }
 
 // Shared style for the small PB pill buttons in the Exercises header
@@ -1351,6 +1386,8 @@ function WorkoutTracker(props) {
   var s9 =useState(''),    addDuration=s9[0], setAddDuration=s9[1];
   var s10=useState(''),    addError  =s10[0], setAddError  =s10[1];
   var s11=useState(false), addOk     =s11[0], setAddOk     =s11[1];
+  var s11b=useState(false), addSaving=s11b[0], setAddSaving=s11b[1];
+  var addWaiting=useRef(false);                                  // add modal waits on the next save's result
   var s12=useState(null),  showPBs   =s12[0], setShowPBs   =s12[1];   // null | 'all' | 'last'
   var s13=useState(false), showSettings=s13[0], setShowSettings=s13[1];
   var s14=useState(false), locked=s14[0], setLocked=s14[1];
@@ -1401,6 +1438,22 @@ function WorkoutTracker(props) {
       var ws = clean.workouts.length>0 ? clean.workouts : null;
       var goalsToUse = clean.goals;
 
+      // Bring back workouts this device saved but the bin never got: after a
+      // failed save, and once on the first load of an unpacked (pre-v3) bin,
+      // when older versions silently dropped failed saves. Bin entries win on
+      // the same date. A pre-v3 bin is also rewritten packed.
+      var oldFormat = !!(ws && raw && raw.v!==3);
+      if(ws && (oldFormat || unsynced(person))){
+        try{
+          var have={}, mine=cleanBin(JSON.parse(localStorage.getItem('wt-'+person)||'null')).workouts;
+          ws.forEach(function(w){ have[w.date]=1; });
+          var extra=mine.filter(function(w){ return !have[w.date]; });
+          if(extra.length) ws=normWorkouts(ws.concat(extra));
+          if(extra.length || oldFormat) dirty.current=true;
+          else setUnsynced(person,false);                        // nothing pending; otherwise the save clears it
+        } catch(e){}
+      }
+
       // Bin was empty — check localStorage before falling back to seed
       var recoveredFromLocal = false;
       if(!ws){
@@ -1450,7 +1503,16 @@ function WorkoutTracker(props) {
     var payload = { v:2, workouts:workouts, goals:goals };
     try{ localStorage.setItem('wt-'+person,JSON.stringify(payload)); }catch(e){}
     onSync('saving');
-    saveBin(person,payload).then(function(){onSync('saved');setTimeout(function(){onSync('idle');},2500);}).catch(function(){onSync('error');});
+    var waiting=addWaiting.current; addWaiting.current=false;
+    saveBin(person,payload).then(function(){
+      setUnsynced(person,false);
+      onSync('saved');setTimeout(function(){onSync(function(s){ return s==='saved'?'idle':s; });},2500);   // never hide a later error
+      if(waiting) addSaved();
+    }).catch(function(e){
+      setUnsynced(person,true);
+      onSync(e&&e.message==='full'?'full':'error');
+      if(waiting){ setAddSaving(false); setAddText(''); setAddError(saveErrorMsg(e)); }
+    });
     ghBackup(person,payload).catch(function(e){ console.warn('GitHub backup failed:',e&&e.message); });
   },[workouts, goals]);
 
@@ -1477,7 +1539,11 @@ function WorkoutTracker(props) {
     setSessionIdx(null);
   }
 
-  function closeAdd(){ setShowAdd(false);setAddError('');setAddOk(false); }
+  function closeAdd(){ setShowAdd(false);setAddError('');setAddOk(false);setAddSaving(false); }
+  function addSaved(){
+    setAddSaving(false); setAddOk(true);
+    setTimeout(function(){ closeAdd();setAddDate('');setAddLabel('');setAddDuration('');setAddText('');setAddOk(false); },900);
+  }
   function handleAdd(){
     setAddError('');setAddOk(false);
     if(!addDate||!addText.trim()){ setAddError('Date and workout text are required.'); return; }
@@ -1487,14 +1553,13 @@ function WorkoutTracker(props) {
     var dur=addDuration?parseInt(addDuration):null;
     var nw={id:'w-'+addDate,date:addDate,label:addLabel||autoLabel(addDate),exercises:exercises};
     if(dur&&dur>0) nw.duration=dur;
-    dirty.current=true;
+    dirty.current=true; addWaiting.current=true; setAddSaving(true);
     setWorkouts(function(prev){ return prev.concat([nw]).sort(function(a,b){return a.date<b.date?-1:1;}); });
-    setSessionIdx(null); setAddOk(true);
-    setTimeout(function(){ closeAdd();setAddDate('');setAddLabel('');setAddDuration('');setAddText('');setAddOk(false); },900);
+    setSessionIdx(null);
   }
 
   var allNames=[...new Set((workouts||[]).reduce(function(acc,w){ w.exercises.forEach(function(e){acc.push(e.name);}); return acc; },[]))].sort();
-  var mProps={addDate:addDate,setAddDate:setAddDate,addLabel:addLabel,setAddLabel:setAddLabel,addDuration:addDuration,setAddDuration:setAddDuration,addText:addText,setAddText:setAddText,addError:addError,addOk:addOk,handleAdd:handleAdd,onClose:closeAdd};
+  var mProps={addDate:addDate,setAddDate:setAddDate,addLabel:addLabel,setAddLabel:setAddLabel,addDuration:addDuration,setAddDuration:setAddDuration,addText:addText,setAddText:setAddText,addError:addError,addOk:addOk,addSaving:addSaving,handleAdd:handleAdd,onClose:closeAdd};
 
   // ── Loading state — new radial progress UI
   if(workouts===null) return ce(LoadingScreen,{person:person,statusMsg:statusMsg,onRetry:props.onRetry});
@@ -1852,7 +1917,7 @@ function App() {
         ce('h1',{style:{fontFamily:"'Barlow Condensed',sans-serif",fontSize:26,fontWeight:800,letterSpacing:1.2}},
           'WORKOUT ',ce('span',{style:{background:'linear-gradient(135deg,'+C.red+','+C.orange+')',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent'}},'TRACKER')),
         ce('div',{style:{display:'flex',alignItems:'center',gap:8}},
-          ce(SyncBadge,{status:syncStatus,onRetry:syncStatus==='error'?handleRetry:null}),
+          ce(SyncBadge,{status:syncStatus,onRetry:(syncStatus==='error'||syncStatus==='full')?handleRetry:null}),
           auth[tab]?ce('button',{
             onClick:function(){window.dispatchEvent(new CustomEvent('wt-open-settings'));},
             title:'Edit weekly goals',
