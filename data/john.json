@@ -1,5 +1,5 @@
 {
- "backedUp": "2026-12-03T23:13:53.491Z",
+ "backedUp": "2026-12-06T13:08:09.835Z",
  "v": 2,
  "workouts": [
   {
@@ -16246,7 +16246,6 @@
    "id": "w-2026-11-29-65"
   },
   {
-   "id": "w-2026-12-03",
    "date": "2026-12-03",
    "label": "Thu 3 Dec",
    "exercises": [
@@ -16504,6 +16503,265 @@
       {
        "reps": 10,
        "weight": 56
+      }
+     ]
+    }
+   ],
+   "id": "w-2026-12-03-66"
+  },
+  {
+   "id": "w-2026-12-06",
+   "date": "2026-12-06",
+   "label": "Sun 6 Dec",
+   "exercises": [
+    {
+     "name": "Incline Bench Press",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 40
+      },
+      {
+       "reps": 10,
+       "weight": 45
+      },
+      {
+       "reps": 10,
+       "weight": 47.5
+      },
+      {
+       "reps": 10,
+       "weight": 47.5
+      }
+     ]
+    },
+    {
+     "name": "Low row",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 114
+      },
+      {
+       "reps": 10,
+       "weight": 119
+      },
+      {
+       "reps": 10,
+       "weight": 119
+      }
+     ]
+    },
+    {
+     "name": "Lat Pulldown",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 85
+      },
+      {
+       "reps": 10,
+       "weight": 90
+      },
+      {
+       "reps": 8,
+       "weight": 90
+      }
+     ]
+    },
+    {
+     "name": "Cable Chest Fly",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 46
+      },
+      {
+       "reps": 10,
+       "weight": 50
+      },
+      {
+       "reps": 10,
+       "weight": 50
+      }
+     ]
+    },
+    {
+     "name": "Triceps Extension",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 55
+      },
+      {
+       "reps": 10,
+       "weight": 55
+      },
+      {
+       "reps": 11,
+       "weight": 50
+      }
+     ]
+    },
+    {
+     "name": "Hammer Curl Cable",
+     "sets": [
+      {
+       "reps": 12,
+       "weight": 64
+      },
+      {
+       "reps": 12,
+       "weight": 59
+      },
+      {
+       "reps": 12,
+       "weight": 59
+      }
+     ]
+    },
+    {
+     "name": "Bench Press",
+     "sets": [
+      {
+       "reps": 5,
+       "weight": 50
+      },
+      {
+       "reps": 10,
+       "weight": 55
+      },
+      {
+       "reps": 8,
+       "weight": 57.5
+      },
+      {
+       "reps": 6,
+       "weight": 55
+      }
+     ]
+    },
+    {
+     "name": "Face Pull",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 59
+      },
+      {
+       "reps": 10,
+       "weight": 68
+      },
+      {
+       "reps": 10,
+       "weight": 68
+      }
+     ]
+    },
+    {
+     "name": "Pushdown",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 68
+      },
+      {
+       "reps": 12,
+       "weight": 64
+      },
+      {
+       "reps": 12,
+       "weight": 64
+      }
+     ]
+    },
+    {
+     "name": "Lateral Raise",
+     "sets": [
+      {
+       "reps": 15,
+       "weight": 11
+      },
+      {
+       "reps": 15,
+       "weight": 11
+      },
+      {
+       "reps": 20,
+       "weight": 11
+      }
+     ]
+    },
+    {
+     "name": "Smith shoulder press",
+     "sets": [
+      {
+       "reps": 8,
+       "weight": 31.5
+      },
+      {
+       "reps": 7,
+       "weight": 31.5
+      },
+      {
+       "reps": 6,
+       "weight": 31.5
+      }
+     ]
+    },
+    {
+     "name": "Inner Thigh",
+     "sets": [
+      {
+       "reps": 12,
+       "weight": 93
+      },
+      {
+       "reps": 12,
+       "weight": 93
+      }
+     ]
+    },
+    {
+     "name": "Bicep Curl",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 52
+      },
+      {
+       "reps": 9,
+       "weight": 50
+      }
+     ]
+    },
+    {
+     "name": "Leg Extension",
+     "sets": [
+      {
+       "reps": 14,
+       "weight": 111
+      },
+      {
+       "reps": 8,
+       "weight": 111
+      }
+     ]
+    },
+    {
+     "name": "Rear Delt Cable",
+     "sets": [
+      {
+       "reps": 15,
+       "weight": 16.5
+      },
+      {
+       "reps": 15,
+       "weight": 16.5
+      },
+      {
+       "reps": 14,
+       "weight": 16.5
       }
      ]
     }
