@@ -1,5 +1,5 @@
 {
- "backedUp": "2026-12-10T22:43:11.218Z",
+ "backedUp": "2026-12-13T12:57:18.626Z",
  "v": 2,
  "workouts": [
   {
@@ -16768,7 +16768,6 @@
    "id": "w-2026-12-06-67"
   },
   {
-   "id": "w-2026-12-10",
    "date": "2026-12-10",
    "label": "Thu 10 Dec",
    "exercises": [
@@ -17072,6 +17071,304 @@
       {
        "reps": 8,
        "weight": 59
+      }
+     ]
+    }
+   ],
+   "id": "w-2026-12-10-68"
+  },
+  {
+   "id": "w-2026-12-13",
+   "date": "2026-12-13",
+   "label": "Sun 13 Dec",
+   "exercises": [
+    {
+     "name": "Bench Press",
+     "sets": [
+      {
+       "reps": 5,
+       "weight": 50
+      },
+      {
+       "reps": 10,
+       "weight": 60
+      },
+      {
+       "reps": 9,
+       "weight": 60
+      },
+      {
+       "reps": 7,
+       "weight": 60
+      },
+      {
+       "reps": 2,
+       "weight": 70
+      }
+     ]
+    },
+    {
+     "name": "Rear Delt Fly",
+     "sets": [
+      {
+       "reps": 12,
+       "weight": 59
+      },
+      {
+       "reps": 12,
+       "weight": 66
+      },
+      {
+       "reps": 10,
+       "weight": 66
+      }
+     ]
+    },
+    {
+     "name": "Chest Fly",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 66
+      },
+      {
+       "reps": 18,
+       "weight": 73.5
+      },
+      {
+       "reps": 9,
+       "weight": 86
+      }
+     ]
+    },
+    {
+     "name": "Pushdown",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 50
+      },
+      {
+       "reps": 10,
+       "weight": 59
+      },
+      {
+       "reps": 10,
+       "weight": 56.5
+      }
+     ]
+    },
+    {
+     "name": "Upright Row",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 52
+      },
+      {
+       "reps": 10,
+       "weight": 52
+      },
+      {
+       "reps": 10,
+       "weight": 52
+      }
+     ]
+    },
+    {
+     "name": "Pulldown",
+     "sets": [
+      {
+       "reps": 9,
+       "weight": 95
+      },
+      {
+       "reps": 12,
+       "weight": 85
+      },
+      {
+       "reps": 11,
+       "weight": 65
+      }
+     ]
+    },
+    {
+     "name": "Leg Press",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 185
+      },
+      {
+       "reps": 12,
+       "weight": 200
+      },
+      {
+       "reps": 12,
+       "weight": 210
+      }
+     ]
+    },
+    {
+     "name": "Smith shoulder press",
+     "sets": [
+      {
+       "reps": 9,
+       "weight": 41.5
+      },
+      {
+       "reps": 9,
+       "weight": 41.5
+      },
+      {
+       "reps": 8,
+       "weight": 41.5
+      }
+     ]
+    },
+    {
+     "name": "Triceps Extension",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 50
+      },
+      {
+       "reps": 10,
+       "weight": 55
+      },
+      {
+       "reps": 11,
+       "weight": 50
+      }
+     ]
+    },
+    {
+     "name": "Bicep Curl",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 50
+      },
+      {
+       "reps": 11,
+       "weight": 50
+      },
+      {
+       "reps": 11,
+       "weight": 50
+      }
+     ]
+    },
+    {
+     "name": "Crunch",
+     "sets": [
+      {
+       "reps": 14,
+       "weight": 59
+      },
+      {
+       "reps": 10,
+       "weight": 64
+      },
+      {
+       "reps": 10,
+       "weight": 64
+      }
+     ]
+    },
+    {
+     "name": "Shoulder Press",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 30
+      },
+      {
+       "reps": 10,
+       "weight": 30
+      },
+      {
+       "reps": 10,
+       "weight": 32.5
+      }
+     ]
+    },
+    {
+     "name": "Leg Curl",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 84
+      },
+      {
+       "reps": 9,
+       "weight": 84
+      },
+      {
+       "reps": 8,
+       "weight": 84
+      }
+     ]
+    },
+    {
+     "name": "Pullup",
+     "sets": [
+      {
+       "reps": 6,
+       "weight": 75
+      }
+     ]
+    },
+    {
+     "name": "Leg Extension",
+     "sets": [
+      {
+       "reps": 12,
+       "weight": 111
+      },
+      {
+       "reps": 12,
+       "weight": 111
+      }
+     ]
+    },
+    {
+     "name": "Lateral Raise",
+     "sets": [
+      {
+       "reps": 15,
+       "weight": 11
+      },
+      {
+       "reps": 15,
+       "weight": 11
+      }
+     ]
+    },
+    {
+     "name": "Face Pull",
+     "sets": [
+      {
+       "reps": 10,
+       "weight": 40
+      },
+      {
+       "reps": 10,
+       "weight": 40
+      }
+     ]
+    },
+    {
+     "name": "Bicep Curl",
+     "sets": [
+      {
+       "reps": 5,
+       "weight": 50
+      },
+      {
+       "reps": 10,
+       "weight": 50
       }
      ]
     }
